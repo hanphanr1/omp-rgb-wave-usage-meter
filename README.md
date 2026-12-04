@@ -6,7 +6,7 @@ Two TUI extensions for [omp (oh-my-pi)](https://github.com/can1357/oh-my-pi): an
 
 **`rgb-wave` composer shape** — rounded full-width frame, hue-wheel gradient, comet sweep reversing direction, status line riding the top rail:
 
-![rgb-wave composer shape](docs/rgb-wave.png)
+![rgb-wave composer shape](docs/rgb-wave-frame.png)
 
 **`key-credits` status-line segments** — live values, coloured by threshold (green < 50 %, yellow < 80 %, red ≥ 80 %); label = plan of the account in use:
 
