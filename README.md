@@ -1,4 +1,4 @@
-# omp-extensions
+# omp-rgb-wave-usage-meter
 
 TUI extensions for [omp (oh-my-pi)](https://github.com/can1357/oh-my-pi) — an animated RGB composer frame and a multi-provider usage/balance meter for the status line.
 
