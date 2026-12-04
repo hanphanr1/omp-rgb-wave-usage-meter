@@ -1,13 +1,25 @@
 # omp-rgb-wave-usage-meter
 
-TUI extensions for [omp (oh-my-pi)](https://github.com/can1357/oh-my-pi) — an animated RGB composer frame and a multi-provider usage/balance meter for the status line.
+Two TUI extensions for [omp (oh-my-pi)](https://github.com/can1357/oh-my-pi): an animated RGB composer frame and a multi-provider usage/balance meter for the status line.
+
+## Preview
+
+**`rgb-wave` composer shape** — rounded full-width frame, hue-wheel gradient, comet sweep reversing direction, status line riding the top rail:
+
+![rgb-wave composer shape](docs/rgb-wave.png)
+
+**`key-credits` status-line segments** — live values, coloured by threshold (green < 50 %, yellow < 80 %, red ≥ 80 %); label = plan of the account in use:
+
+![key-credits status-line segments](docs/usage-meter.png)
+
+*(Both images are rendered from the extensions' own output — captured 2026-12-04.)*
 
 ## What's inside
 
 | Extension | What it does |
 |---|---|
 | `extensions/rgb-wave-border.ts` | Registers the composer shape **`rgb-wave`**: a rounded full-width frame painted with an animated truecolor gradient — global hue-wheel rotation, a bright comet that ping-pongs across the rail (reverses direction every sweep), breathing lightness. The status line rides the top rail, rainbow-painted on the same wheel. |
-| `extensions/key-credits.ts` | Status-line meter that reads **usage / quota / balance** for every connected provider and paints it as a live segment (e.g. `⏱ plus 5h 2% (4h) 7d 0%`, `💰 Kimi $20.81`, `⏱ MM 1% (2h) w53%`). Also registers `/credits` to refresh the meter. |
+| `extensions/key-credits.ts` | Status-line meter that reads **usage / quota / balance** for every connected provider and paints it as a live segment (e.g. `⏱ plus 5h 2% (4h) 7d 0%`, `💰 Kimi $20.81`, `⏱ MM 35% (4h) w3%`). Also registers `/credits` to refresh the meter. |
 
 ## Install
 
@@ -35,7 +47,7 @@ Env switches:
 - `PI_RGB_PROBE=1` — replace every painted cell with a hue-bucket glyph (`0-9a-b`, `▓` under the comet) so colorless captures still prove the animation.
 - `PI_RGB_DEBUG=<path>` — append every paint call as JSON lines.
 
-Requires **omp ≥ 19.4** (the `ComposerShape` contract: `id`, `label`, `top()`, `bottom()`, `row()`, `sideWidth()`).
+Requires **omp ≥ 19.4** (the `ComposerShape` contract: `id`, `label`, `top()`, `bottom()`, `row()`, `sideWidth()`). Older builds used a `style: { renderTop, renderRow }` object — that API was removed in 19.3/19.4.
 
 ### key-credits
 
