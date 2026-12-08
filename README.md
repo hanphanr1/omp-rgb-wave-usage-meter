@@ -67,6 +67,7 @@ Supported families:
 | MiniMax (global + CN) | `token_plan/remains` with region probing |
 | Grok (xAI OAuth) | `cli-chat-proxy.grok.com/v1/billing` + omp usage snapshots |
 | DeepSeek, OpenRouter, Moonshot/Kimi (CN + global), MiMo | balance / credit endpoints |
+| OpenCode Go | `opencode.ai/zen/go/v1/usage` — 5-hour / weekly / monthly windows (cache first, live fallback) |
 
 Labels show the **plan of the account in use** (`team` / `plus` / `free`), and windows are labelled from their real length (a free plan's 30-day window prints `30d`, not `5h`).
 

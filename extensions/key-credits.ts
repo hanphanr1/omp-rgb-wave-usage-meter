@@ -507,6 +507,29 @@ export async function meterText(provider) {
     // refreshes OAuth on use, so this clears once the account runs a turn.
     return !config && !monthly ? `⏱ Grok ${ANSI_DIM}!token${ANSI_RESET}` : "";
   }
+  if (family === "opencode-go") {
+    // OpenCode Go: GET https://opencode.ai/zen/go/v1/usage (Bearer API key) trả
+    // usage.rolling/weekly/monthly = {status, percent, resetsAt ISO}. omp tự poll
+    // và cache (limit ids rolling-5h/weekly/monthly) → ưu tiên đọc cache.
+    const ident = cred && cred.identityKey ? cred.identityKey : "";
+    const cached = usageFromCache(
+      "opencode-go",
+      "⏱ Go",
+      { "rolling-5h": "5h", weekly: "wk", monthly: "mo" },
+      ident,
+    );
+    if (cached) return cached;
+    const body = await getJson("https://opencode.ai/zen/go/v1/usage", { Authorization: `Bearer ${secret}` });
+    const usage = body && body.usage;
+    if (!usage) return "";
+    const win = (w, label) => {
+      if (!w || typeof w.percent !== "number") return null;
+      const reset = typeof w.resetsAt === "string" ? shortReset(w.resetsAt) : "";
+      return `${label} ${pctTxt(w.percent)}${reset ? ` ${ANSI_DIM}(${reset})${ANSI_RESET}` : ""}`;
+    };
+    const parts = [win(usage.rolling, "5h"), win(usage.weekly, "wk"), win(usage.monthly, "mo")].filter(Boolean);
+    return parts.length ? `⏱ Go ${parts.join(" ")}` : "";
+  }
   log("skip-family", family);
   return "";
 }
