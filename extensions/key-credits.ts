@@ -239,7 +239,7 @@ function usageFromCache(providerFamily, badge, idLabels, accountFilter) {
     try {
       const row = db
         .query(
-          `SELECT value FROM cache WHERE key LIKE 'usage_cache:report:%:${providerFamily}:%' ${accountFilter ? `AND key LIKE '%${accountFilter.replace(/[%_]/g, "")}%'` : ""} ORDER BY expires_at DESC LIMIT 1`,
+          `SELECT value FROM cache WHERE (key LIKE 'usage_cache:report:%:${providerFamily}:%' OR key LIKE 'usage_cache:guarded-report:%:${providerFamily}:%') ${accountFilter ? `AND key LIKE '%${accountFilter.replace(/[%_]/g, "")}%'` : ""} ORDER BY expires_at DESC LIMIT 1`,
         )
         .get();
       if (!row) return "";
@@ -251,7 +251,8 @@ function usageFromCache(providerFamily, badge, idLabels, accountFilter) {
         if (!label) continue;
         const fraction = limit.amount && typeof limit.amount.usedFraction === "number" ? limit.amount.usedFraction : null;
         if (fraction === null) continue;
-        const resetAt = limit.window && typeof limit.window.resetAt === "number" ? limit.window.resetAt : null;
+        const win = limit.window || {};
+        const resetAt = typeof win.resetAt === "number" ? win.resetAt : typeof win.resetsAt === "number" ? win.resetsAt : null;
         const reset = resetAt ? shortResetMs(resetAt) : "";
         parts.push(`${label} ${pctTxt(fraction * 100)}${reset ? ` ${ANSI_DIM}(${reset})${ANSI_RESET}` : ""}`);
       }
@@ -529,6 +530,29 @@ export async function meterText(provider) {
     };
     const parts = [win(usage.rolling, "5h"), win(usage.weekly, "wk"), win(usage.monthly, "mo")].filter(Boolean);
     return parts.length ? `⏱ Go ${parts.join(" ")}` : "";
+  }
+  if (family === "stencil") {
+    // Stencil Cloud: GET https://cloud.stencil.so/v1/usage (Bearer OAuth access)
+    // trả windows.rolling5h / weekly7d = {usedFraction, resetsAt (giây), state}
+    // kèm plan{tier,name} và resets.available (số lượt reset đã bank).
+    const access = cred && cred.data && cred.data.access;
+    const ident = cred && cred.identityKey ? cred.identityKey : "";
+    const badge = "⏱ Stencil";
+    if (access) {
+      const body = await getJson("https://cloud.stencil.so/v1/usage", { Authorization: `Bearer ${access}` });
+      const windows = body && body.windows;
+      if (windows) {
+        const win = (w, label) => {
+          if (!w || typeof w.usedFraction !== "number") return null;
+          const reset = typeof w.resetsAt === "number" ? shortResetMs(w.resetsAt * 1000) : "";
+          return `${label} ${pctTxt(w.usedFraction * 100)}${reset ? ` ${ANSI_DIM}(${reset})${ANSI_RESET}` : ""}`;
+        };
+        const parts = [win(windows.rolling5h, "5h"), win(windows.weekly7d, "7d")].filter(Boolean);
+        const banked = body.resets && typeof body.resets.available === "number" && body.resets.available > 0 ? ` ${ANSI_DIM}↺${body.resets.available}${ANSI_RESET}` : "";
+        if (parts.length) return `${badge} ${parts.join(" ")}${banked}`;
+      }
+    }
+    return usageFromCache("stencil", badge, { "stencil:5h": "5h", "stencil:7d": "7d" }, ident);
   }
   log("skip-family", family);
   return "";
